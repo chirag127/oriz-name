@@ -1,0 +1,34 @@
+---
+import '~/styles/global.css'
+import Base from '@chirag127/oriz-shell/BaseLayout.astro'
+import Footer from '@chirag127/oriz-shell/Footer.astro'
+import Header from '@chirag127/oriz-shell/Header.astro'
+import { SITE } from '~/lib/site'
+
+interface Props {
+  title?: string
+  description?: string
+  jsonLd?: Record<string, unknown>[]
+}
+const { title = SITE.title, description = SITE.description, jsonLd = [] } = Astro.props
+const nav = [
+  { label: 'Generator', href: '/#generator' },
+  { label: 'How it works', href: '/#how' },
+]
+const ogImage = `${SITE.origin}/screenshots/desktop.png`
+---
+<Base title={title} description={description} siteName="Oriz Name" siteUrl={SITE.origin} jsonLd={jsonLd}>
+  <Fragment slot="head">
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+  </Fragment>
+  <Header slot="header" name="Oriz Name" homeHref="/" badge="NAME" section="Name" nav={nav} />
+  <slot />
+  <Footer slot="footer" name="Oriz Name" blurb={SITE.description} sectionTitle="Name" links={nav} more={[{ label: 'Source', href: 'https://github.com/chirag127/oriz-name' }]} credit="100% client-side, no signup, no upload." />
+</Base>

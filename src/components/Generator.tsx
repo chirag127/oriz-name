@@ -132,7 +132,7 @@ Return ONLY minified JSON array, no prose:
 
   return (
     <section className="gen">
-      <div className="marquee-frame gen__controls">
+      <div className="gen__controls">
         <div className="gen__row">
           <label className="gen__label">
             Keywords <span className="gen__hint">optional — comma or space</span>
@@ -206,7 +206,7 @@ Return ONLY minified JSON array, no prose:
       {ai !== 'idle' && (
         <div className="ai" aria-live="polite">
           {ai === 'thinking' && (
-            <p className="ai__status neon neon--violet neon--flicker">summoning the muse…</p>
+            <p className="ai__status">summoning the muse…</p>
           )}
           {ai === 'error' && <p className="ai__err">{aiErr}</p>}
           {ai === 'done' && (
@@ -215,7 +215,7 @@ Return ONLY minified JSON array, no prose:
                 const a = estimateAvailability(p.name)
                 return (
                   <article key={i} className="ai__card">
-                    <h3 className="neon neon--amber ai__name">{p.name}</h3>
+                    <h3 className="ai__name">{p.name}</h3>
                     {p.tagline && <p className="ai__tag">“{p.tagline}”</p>}
                     {p.why && <p className="ai__why">{p.why}</p>}
                     <span className={`pill pill--${bucket(a.likelihood)}`}>{a.label}</span>
@@ -238,7 +238,7 @@ Return ONLY minified JSON array, no prose:
               onClick={() => setSelected(r)}
               title="Click for availability + how it was made"
             >
-              <span className="neon slot-cell__name">{r.name}</span>
+              <span className="slot-cell__name">{r.name}</span>
               <span className="slot-cell__meta">
                 <span className="slot-cell__handle">{r.handle}</span>
                 <span className={`pill pill--${bucket(r.score)}`}>{r.score}</span>
@@ -249,11 +249,11 @@ Return ONLY minified JSON array, no prose:
       )}
 
       {selected && avail && (
-        <div className="detail marquee-frame" aria-live="polite">
+        <div className="detail" aria-live="polite">
           <button className="detail__close" onClick={() => setSelected(null)} aria-label="Close">
             ×
           </button>
-          <h2 className="neon neon--cyan detail__name">{selected.name}</h2>
+          <h2 className="detail__name">{selected.name}</h2>
           <p className="detail__handle">
             {selected.handle}
             <button
@@ -301,8 +301,8 @@ Return ONLY minified JSON array, no prose:
 
       {results.length === 0 && ai === 'idle' && (
         <p className="empty">
-          Pick a vibe, drop a keyword or two, and hit <b>Generate</b>. The sign lights up with
-          fresh names — click any bulb for availability + the trick behind it.
+          Pick a vibe, drop a keyword or two, and hit <b>Generate</b>. The list fills with
+          fresh names — click any name for availability + the trick behind it.
         </p>
       )}
     </section>
