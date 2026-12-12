@@ -50,7 +50,6 @@ export default function Generator() {
   const [results, setResults] = useState<NameResult[]>([])
   const [selected, setSelected] = useState<NameResult | null>(null)
   const [spinning, setSpinning] = useState(false)
-  const [seed, setSeed] = useState(0)
 
   const [ai, setAi] = useState<AiState>('idle')
   const [aiPicks, setAiPicks] = useState<AiPick[]>([])
@@ -68,7 +67,6 @@ export default function Generator() {
 
   const spin = useCallback(() => {
     const nextSeed = (Date.now() ^ (Math.random() * 1e9)) >>> 0
-    setSeed(nextSeed)
     setSpinning(true)
     setSelected(null)
     const out = generateNames({
@@ -118,7 +116,7 @@ Return ONLY minified JSON array, no prose:
       const json = raw.slice(raw.indexOf('['), raw.lastIndexOf(']') + 1)
       const parsed = JSON.parse(json) as AiPick[]
       const clean = parsed
-        .filter((p) => p && p.name)
+        .filter((p) => p?.name)
         .slice(0, 6)
         .map((p) => ({
           name: String(p.name).slice(0, 24),
@@ -225,10 +223,10 @@ Return ONLY minified JSON array, no prose:
           )}
           {ai === 'done' && (
             <div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr))]">
-              {aiPicks.map((p, i) => {
+              {aiPicks.map((p) => {
                 const a = estimateAvailability(p.name)
                 return (
-                  <Card key={i} size="sm">
+                  <Card key={`${p.name}-${p.tagline}`} size="sm">
                     <CardHeader>
                       <CardTitle className="text-xl font-semibold">{p.name}</CardTitle>
                       {p.tagline && <CardDescription className="italic">“{p.tagline}”</CardDescription>}
@@ -308,8 +306,8 @@ Return ONLY minified JSON array, no prose:
                 {avail.label} · {avail.likelihood}% likely free
               </Badge>
               <ul className="list-disc pl-5 text-sm text-muted-foreground">
-                {avail.reasons.map((r, i) => (
-                  <li key={i}>{r}</li>
+                {avail.reasons.map((r) => (
+                  <li key={r}>{r}</li>
                 ))}
               </ul>
               <p className="text-sm text-muted-foreground">Heuristic only, no live WHOIS. Verify:</p>
