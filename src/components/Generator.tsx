@@ -8,6 +8,13 @@ import {
   type Vibe,
 } from '../lib/generate'
 import { estimateAvailability } from '../lib/availability'
+import { Alert, AlertDescription } from '@chirag127/oriz-shell/ui/alert'
+import { Badge } from '@chirag127/oriz-shell/ui/badge'
+import { Button } from '@chirag127/oriz-shell/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@chirag127/oriz-shell/ui/card'
+import { Input } from '@chirag127/oriz-shell/ui/input'
+import { Label } from '@chirag127/oriz-shell/ui/label'
+import { Progress } from '@chirag127/oriz-shell/ui/progress'
 
 type AiState = 'idle' | 'thinking' | 'done' | 'error'
 
@@ -131,95 +138,108 @@ Return ONLY minified JSON array, no prose:
   const avail = selected ? estimateAvailability(selected.name) : null
 
   return (
-    <section className="gen">
-      <div className="gen__controls">
-        <div className="gen__row">
-          <label className="gen__label">
-            Keywords <span className="gen__hint">optional — comma or space</span>
-            <input
-              className="field"
-              placeholder="e.g. spark, flow, orbit"
-              value={keywords}
-              onChange={(e) => setKeywords(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && spin()}
-              aria-label="Keywords"
-            />
-          </label>
+    <section className="grid gap-6">
+      <div className="grid gap-4">
+        <div className="grid gap-2">
+          <Label htmlFor="gen-keywords">
+            Keywords <span className="font-normal text-muted-foreground">optional, comma or space</span>
+          </Label>
+          <Input
+            id="gen-keywords"
+            className="h-11"
+            placeholder="e.g. spark, flow, orbit"
+            value={keywords}
+            onChange={(e) => setKeywords(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && spin()}
+          />
         </div>
 
-        <div className="gen__row gen__row--wrap">
-          <fieldset className="chips" aria-label="Vibe">
-            <legend className="gen__legend">Vibe</legend>
-            {VIBES.map((v) => (
-              <button
-                key={v}
-                type="button"
-                className={`chip ${vibe === v ? 'chip--on' : ''}`}
-                aria-pressed={vibe === v}
-                onClick={() => setVibe(v)}
-              >
-                {VIBE_LABEL[v]}
-              </button>
-            ))}
-          </fieldset>
-        </div>
+        <fieldset className="flex flex-wrap items-center gap-2">
+          <legend className="mb-2 text-sm font-semibold text-muted-foreground">Vibe</legend>
+          {VIBES.map((v) => (
+            <Button
+              key={v}
+              type="button"
+              size="sm"
+              variant={vibe === v ? 'default' : 'outline'}
+              className="rounded-full"
+              aria-pressed={vibe === v}
+              onClick={() => setVibe(v)}
+            >
+              {VIBE_LABEL[v]}
+            </Button>
+          ))}
+        </fieldset>
 
-        <div className="gen__row gen__row--wrap">
-          <fieldset className="chips" aria-label="Kind">
-            <legend className="gen__legend">For a</legend>
+        <div className="flex flex-wrap items-end gap-4">
+          <fieldset className="flex flex-wrap items-center gap-2">
+            <legend className="mb-2 text-sm font-semibold text-muted-foreground">For a</legend>
             {KINDS.map((k) => (
-              <button
+              <Button
                 key={k}
                 type="button"
-                className={`chip ${kind === k ? 'chip--on' : ''}`}
+                size="sm"
+                variant={kind === k ? 'default' : 'outline'}
+                className="rounded-full"
                 aria-pressed={kind === k}
                 onClick={() => setKind(k)}
               >
                 {KIND_LABEL[k]}
-              </button>
+              </Button>
             ))}
           </fieldset>
 
-          <label className="gen__len">
-            Max length: <b>{maxLen}</b>
+          <div className="grid min-w-48 gap-2">
+            <Label htmlFor="gen-len">
+              Max length: <b>{maxLen}</b>
+            </Label>
             <input
+              id="gen-len"
               type="range"
               min={5}
               max={20}
               value={maxLen}
               onChange={(e) => setMaxLen(Number(e.target.value))}
-              aria-label="Maximum name length"
+              className="w-full accent-primary"
             />
-          </label>
+          </div>
         </div>
 
-        <div className="gen__actions">
-          <button className="btn btn--primary" onClick={spin} disabled={spinning}>
+        <div className="flex flex-wrap gap-3">
+          <Button size="lg" onClick={spin} disabled={spinning}>
             {spinning ? 'Lighting up…' : results.length ? 'Spin again' : 'Generate names'}
-          </button>
-          <button className="btn btn--ghost" onClick={runAi} disabled={ai === 'thinking'}>
+          </Button>
+          <Button size="lg" variant="outline" onClick={runAi} disabled={ai === 'thinking'}>
             {ai === 'thinking' ? 'AI thinking…' : '✦ AI names + taglines'}
-          </button>
+          </Button>
         </div>
       </div>
 
       {ai !== 'idle' && (
-        <div className="ai" aria-live="polite">
-          {ai === 'thinking' && (
-            <p className="ai__status">summoning the muse…</p>
+        <div className="grid gap-3" aria-live="polite">
+          {ai === 'thinking' && <p className="text-lg text-muted-foreground">summoning the muse…</p>}
+          {ai === 'error' && (
+            <Alert variant="destructive">
+              <AlertDescription>{aiErr}</AlertDescription>
+            </Alert>
           )}
-          {ai === 'error' && <p className="ai__err">{aiErr}</p>}
           {ai === 'done' && (
-            <div className="ai__grid">
+            <div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr))]">
               {aiPicks.map((p, i) => {
                 const a = estimateAvailability(p.name)
                 return (
-                  <article key={i} className="ai__card">
-                    <h3 className="ai__name">{p.name}</h3>
-                    {p.tagline && <p className="ai__tag">“{p.tagline}”</p>}
-                    {p.why && <p className="ai__why">{p.why}</p>}
-                    <span className={`pill pill--${bucket(a.likelihood)}`}>{a.label}</span>
-                  </article>
+                  <Card key={i} size="sm">
+                    <CardHeader>
+                      <CardTitle className="text-xl font-semibold">{p.name}</CardTitle>
+                      {p.tagline && <CardDescription className="italic">“{p.tagline}”</CardDescription>}
+                    </CardHeader>
+                    <CardContent>
+                      {p.why && <p className="text-sm text-muted-foreground">{p.why}</p>}
+                      <Badge variant="secondary" className={`self-start ${TONE[bucket(a.likelihood)]}`}>
+                        {a.label}
+                      </Badge>
+                    </CardContent>
+                  </Card>
                 )
               })}
             </div>
@@ -228,85 +248,107 @@ Return ONLY minified JSON array, no prose:
       )}
 
       {results.length > 0 && (
-        <div className="slot" role="list" aria-label="Generated names">
+        <ul className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr))]" aria-label="Generated names">
           {results.map((r, i) => (
-            <button
-              key={r.name}
-              role="listitem"
-              className={`slot-cell ${selected?.name === r.name ? 'slot-cell--on' : ''}`}
-              style={{ animationDelay: `${i * 30}ms` }}
-              onClick={() => setSelected(r)}
-              title="Click for availability + how it was made"
-            >
-              <span className="slot-cell__name">{r.name}</span>
-              <span className="slot-cell__meta">
-                <span className="slot-cell__handle">{r.handle}</span>
-                <span className={`pill pill--${bucket(r.score)}`}>{r.score}</span>
-              </span>
-            </button>
+            <li key={r.name} className="slot-in" style={{ animationDelay: `${i * 30}ms` }}>
+              <Button
+                type="button"
+                variant="outline"
+                aria-pressed={selected?.name === r.name}
+                className={`h-auto w-full flex-col items-stretch gap-2 whitespace-normal p-4 text-left ${
+                  selected?.name === r.name ? 'border-primary ring-1 ring-primary' : ''
+                }`}
+                onClick={() => setSelected(r)}
+                title="Click for availability + how it was made"
+              >
+                <span className="text-xl font-semibold">{r.name}</span>
+                <span className="flex items-center justify-between gap-2">
+                  <span className="truncate font-mono text-xs text-muted-foreground">{r.handle}</span>
+                  <Badge variant="secondary" className={TONE[bucket(r.score)]}>
+                    {r.score}
+                  </Badge>
+                </span>
+              </Button>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
 
       {selected && avail && (
-        <div className="detail" aria-live="polite">
-          <button className="detail__close" onClick={() => setSelected(null)} aria-label="Close">
+        <Card aria-live="polite" className="relative">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            className="absolute top-3 right-3"
+            onClick={() => setSelected(null)}
+            aria-label="Close"
+          >
             ×
-          </button>
-          <h2 className="detail__name">{selected.name}</h2>
-          <p className="detail__handle">
-            {selected.handle}
-            <button
-              className="btn btn--ghost detail__copy"
-              onClick={() => navigator.clipboard?.writeText(selected.name)}
-            >
-              Copy
-            </button>
-          </p>
-
-          <div className="detail__grid">
-            <div>
-              <h4 className="detail__h">Availability heuristic</h4>
-              <div className="meter" aria-label={`Likely free: ${avail.likelihood}%`}>
-                <div className="meter__fill" style={{ width: `${avail.likelihood}%` }} />
-              </div>
-              <p className={`pill pill--${bucket(avail.likelihood)} detail__label`}>
+          </Button>
+          <CardHeader>
+            <CardTitle className="text-3xl font-bold">{selected.name}</CardTitle>
+            <CardDescription className="flex items-center gap-2 font-mono">
+              {selected.handle}
+              <Button
+                type="button"
+                variant="outline"
+                size="xs"
+                onClick={() => navigator.clipboard?.writeText(selected.name)}
+              >
+                Copy
+              </Button>
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-6 [grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))]">
+            <div className="grid content-start gap-2">
+              <h4 className="text-sm font-semibold text-muted-foreground">Availability heuristic</h4>
+              <Progress value={avail.likelihood} aria-label={`Likely free: ${avail.likelihood}%`} className="h-2.5" />
+              <Badge variant="secondary" className={`self-start ${TONE[bucket(avail.likelihood)]}`}>
                 {avail.label} · {avail.likelihood}% likely free
-              </p>
-              <ul className="detail__reasons">
+              </Badge>
+              <ul className="list-disc pl-5 text-sm text-muted-foreground">
                 {avail.reasons.map((r, i) => (
                   <li key={i}>{r}</li>
                 ))}
               </ul>
-              <p className="detail__note">Heuristic only — no live WHOIS. Verify:</p>
-              <div className="detail__links">
+              <p className="text-sm text-muted-foreground">Heuristic only, no live WHOIS. Verify:</p>
+              <div className="flex flex-wrap gap-2">
                 {avail.links.map((l) => (
-                  <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className="btn btn--ghost">
-                    {l.label} ↗
-                  </a>
+                  <Button key={l.href} asChild variant="outline" size="sm">
+                    <a href={l.href} target="_blank" rel="noopener noreferrer">
+                      {l.label} ↗
+                    </a>
+                  </Button>
                 ))}
               </div>
             </div>
-            <div>
-              <h4 className="detail__h">How this name was made</h4>
-              <p className="detail__tech">{selected.technique}</p>
-              <p className="detail__score">
-                Brandability score <b>{selected.score}</b>/100 — from length, vowel balance,
+            <div className="grid content-start gap-2">
+              <h4 className="text-sm font-semibold text-muted-foreground">How this name was made</h4>
+              <p>{selected.technique}</p>
+              <p>
+                Brandability score <b>{selected.score}</b>/100, from length, vowel balance,
                 pronounceability + spelling.
               </p>
             </div>
-          </div>
-        </div>
+          </CardContent>
+        </Card>
       )}
 
       {results.length === 0 && ai === 'idle' && (
-        <p className="empty">
+        <p className="max-w-3xl text-muted-foreground">
           Pick a vibe, drop a keyword or two, and hit <b>Generate</b>. The list fills with
-          fresh names — click any name for availability + the trick behind it.
+          fresh names. Click any name for availability + the trick behind it.
         </p>
       )}
     </section>
   )
+}
+
+const TONE: Record<'lo' | 'mid' | 'hi', string> = {
+  hi: 'bg-emerald-100 text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-200',
+  mid: 'bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-200',
+  lo: 'bg-red-100 text-red-900 dark:bg-red-900/40 dark:text-red-200',
 }
 
 function bucket(v: number): 'lo' | 'mid' | 'hi' {
