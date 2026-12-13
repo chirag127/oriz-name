@@ -2,7 +2,7 @@ name: gh-pages-info
 on:
   push:
     branches: [main]
-    paths: ['gh-info/**', '.github/workflows/gh-pages-info.yml']
+    paths: ['site/gh-info/**', '.github/workflows/gh-pages-info.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,6 +22,6 @@ jobs:
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: ./gh-info
+          path: ./site/gh-info
       - id: deployment
         uses: actions/deploy-pages@v4
